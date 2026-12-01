@@ -59,7 +59,7 @@ function __init__()
     init_dates_extension()
 
     if haskey(ENV, "JULIA_TZ_VERSION")
-        @info "Using tzdata $(TZData.tzdata_version())"
+        @info "Using tzdata $(ENV["JULIA_TZ_VERSION"])"
     end
 end
 
