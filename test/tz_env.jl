@@ -127,6 +127,10 @@ function tzdate(dt::DateTime, tz::AbstractString)
     end
 end
 
+if Sys.isunix()
+    @info readchomp(`date --version`)
+end
+
 @testset "System TZ behaviour" begin
     if Sys.isapple()
         @test tzdate(DateTime(1970), "ABC") == "1970-01-01T00:00:00+0000 (UTC)"
