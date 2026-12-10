@@ -142,12 +142,10 @@ elseif Sys.isunix()
     output = read(`date --version`, String)
     line = first(split(output, '\n'; limit=2))
     m = match(r"^date \((GNU coreutils|uutils coreutils)\) \d+\.\d+\.\d+$", line)
-    impl = if m !== nothing
-        m[1]
-    else
+    if m === nothing
         error("Unable to determine `date` utility implementation from:\n$output")
     end
-    date_version
+    m[1]
 else
     nothing
 end
