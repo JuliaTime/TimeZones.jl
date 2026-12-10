@@ -70,17 +70,10 @@ jobs:
           # Prefer testing against Apple Silicon when possible
           - os: macos-15
             arch: x64
-          - version: "1.6.0"  # min
+          - version: "1.10.0"  # min
             os: macos-15
             arch: aarch64
-          # Disable Windows tests on Julia 1.6 as it's particularly slow
-          - version: "1.6.0"
-            os: windows-latest
         include:
-          # Apple silicon isn't supported by Julia 1.6
-          - version: "1.6.0"  # min
-            os: macos-15-intel  # Will be retired in fall 2027
-            arch: x64
           # Test nightly only on Linux 64-bit
           - version: nightly
             os: ubuntu-latest
@@ -103,7 +96,6 @@ jobs:
         with:
           files: lcov.info
 
-  # TODO: Use shared project environments when the minimum version of Julia is 1.8 (e.g. `@sysimage`)
   sysimage:
     name: System Image - Julia ${{ matrix.version }} - TZJData ${{ matrix.tzjdata-version }} - ${{ matrix.os }}
     needs: version
@@ -133,7 +125,7 @@ jobs:
           using Pkg
           Pkg.add(PackageSpec(name="PackageCompiler", version="2"))
       - name: Create project
-        shell: julia --color=yes --project=sysimage {0}
+        shell: julia --color=yes --project=@sysimage {0}
         run: |
           using Pkg
           Pkg.add(PackageSpec(name="TZJData", version=ENV["TZJDATA_VERSION"]))
@@ -142,7 +134,7 @@ jobs:
         shell: julia --color=yes {0}
         run: |
           using PackageCompiler
-          create_sysimage(; project="sysimage", sysimage_path="sysimage.so")
+          create_sysimage(; project="@sysimage", sysimage_path="sysimage.so")
       # Ensure that TimeZones.jl doesn't require write access to the depot with typical usage (i.e. no tzdata compiling tzdata)
       - name: Make depot immutable
         run: |
@@ -152,7 +144,7 @@ jobs:
               exit 1
           fi
       - name: Validate system image works
-        shell: julia --color=yes --project=sysimage -Jsysimage.so {0}
+        shell: julia --color=yes --project=@sysimage -Jsysimage.so {0}
         run: |
           using TimeZones
           println(TimeZones._COMPILED_DIR[])
@@ -160,7 +152,7 @@ jobs:
         run: |
           mv build-depot sysimage-depot
       - name: Validate system image works with relocated depot
-        shell: julia --color=yes --project=sysimage -Jsysimage.so {0}
+        shell: julia --color=yes --project=@sysimage -Jsysimage.so {0}
         run: |
           using TimeZones
           println(TimeZones._COMPILED_DIR[])
@@ -191,7 +183,7 @@ jobs:
       fail-fast: false
       matrix:
         version:
-          - "lts"  # InlineStrings 2 requires Julia 1.10 or later
+          - "min"
         os:
           - windows-latest
     steps:
