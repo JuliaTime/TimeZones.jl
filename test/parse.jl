@@ -494,7 +494,7 @@ end
         @test _parsesub_tz("FOO+0BAR+0,0/1,1/-1") == ParseNextError("Daylight saving end time should not have a sign", "FOO+0BAR+0,0/1,1/-1", 18)
     end
 
-    # Example found in the `tzset 3` man page
+    # Example found in the `tzset(3)` man page
     @testset "New Zealand example" begin
         tz, i = _parsesub_tz("NZST-12:00:00NZDT-13:00:00,M10.1.0,M3.3.0")
         nzst, nzdt = filter(t -> year(t.utc_datetime) == 2020, tz.transitions)
