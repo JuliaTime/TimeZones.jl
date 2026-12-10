@@ -83,19 +83,19 @@ end
 const DATE_UTIL_IMPLEMENTATION = if Sys.isapple()
     :bsd
 elseif Sys.isunix()
-    output = read(`date --version`, String)
+    output = read(ignorestatus(`date --version`), String)
     line = first(split(output, '\n'; limit=2))
     m = match(r"^date \((GNU coreutils|uutils coreutils)\) \d+\.\d+\.\d+$", line)
     if m === nothing
         error("Unable to determine `date` utility implementation from:\n$output")
     end
 
-    if m[1] === :gnu
+    if m[1] === "GNU coreutils"
         :gnu
     elseif m[1] == "uutils coreutils"
         :uutils
     else
-        :unknown
+        error("Internal error: Mismatch between regex and logic")
     end
 else
     :unknown
