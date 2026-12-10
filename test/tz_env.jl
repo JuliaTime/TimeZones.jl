@@ -129,9 +129,10 @@ end
 
 const DATE_UTIL_VERSION = if Sys.isapple()
     nothing
-elseif Sys.isunix() 
-    output = readline(`date --version`)
-    m = match(r"\b(?<version>\d+\.\d+\.\d+)$", output)
+elseif Sys.isunix()
+    output = read(`date --version`, String)
+    line = first(split(output, '\n'; limit=2))
+    m = match(r"\b(?<version>\d+\.\d+\.\d+)$", line)
     date_version = if m !== nothing
         parse(VersionNumber, m[:version])
     else
@@ -190,7 +191,7 @@ end
             "1970-01-01T00:00:00+0000 (UTC)"
         end
 
-        # Under Linux the time zone offset only supports hours up to ±1 day (24 hours). 
+        # Under Linux the time zone offset only supports hours up to ±1 day (24 hours).
         # Hours beyond that are clamped to exactly 24 hours.
         #
         # Under macOS the time zone offset only supports hours up to ±7 days (167 hours).
@@ -214,7 +215,7 @@ end
             # - tzset(3): Invalid, offset hours must be between 0 and 24.
             # - macOS: Invalid, only supports ±167 hours and falls back to: `TZ=UTC`
             # - Linux (date 0.9): Clamped to ±24 hours and equivalent to `TZ=ABC-24`
-            # - Linux (date 0.10): Clamped to ±24 hours and equivalent to `TZ=UTC-24`            
+            # - Linux (date 0.10): Clamped to ±24 hours and equivalent to `TZ=UTC-24`
             @test tzdate(DateTime(1970), "ABC-167") == if Sys.isapple()
                 "1970-01-01T00:00:00+16700 (ABC)"
             elseif DATE_UTIL_VERSION < v"0.10"
