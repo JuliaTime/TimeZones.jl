@@ -149,7 +149,7 @@ end
         # - tzset(3): Invalid, an standard offset is required
         # - Linux: Alternate way of writing `TZ=ABC+0`
         # - macOS: Invalid, falls back to: `TZ=UTC`
-        @test tzdate(DateTime(1970), "ABC") == @static if !Sys.isapple() && DATE_UTIL_VERSION < v"0.10"
+        @test tzdate(DateTime(1970), "ABC") == if !Sys.isapple() && DATE_UTIL_VERSION < v"0.10"
             "1970-01-01T00:00:00+0000 (ABC)"
         else
             "1970-01-01T00:00:00+0000 (UTC)"
@@ -159,7 +159,7 @@ end
         # - tzset(3): Invalid, an offset name must be at least three characters
         # - Linux: Invalid, falls back to: `TZ="<>0"`
         # - macOS: Supported
-        @test tzdate(DateTime(1970), "<>+1") == @static if Sys.isapple()
+        @test tzdate(DateTime(1970), "<>+1") == if Sys.isapple()
             "1970-01-01T00:00:00-0100 ()"
         elseif DATE_UTIL_VERSION < v"0.10"
             "1970-01-01T00:00:00+0000 ()"
@@ -171,7 +171,7 @@ end
         # - tzset(3): Invalid, an offset name must be at least three characters
         # - Linux: Invalid, falls back to: `TZ="<>0"`
         # - macOS: Supported
-        @test tzdate(DateTime(1970), "A1") == @static if Sys.isapple()
+        @test tzdate(DateTime(1970), "A1") == if Sys.isapple()
             "1970-01-01T00:00:00-0100 (A)"
         elseif DATE_UTIL_VERSION < v"0.10"  
             "1970-01-01T00:00:00+0000 ()"
@@ -183,7 +183,7 @@ end
         # - tzset(3): Undefined behaviour, unicode support isn't mentioned
         # - Linux: Invalid, falls back to: `TZ="<>0"`
         # - macOS: Mostly supported, equivalent of `TZ="<____c>1"`
-        @test tzdate(DateTime(1970), "<αβc>1") == @static if Sys.isapple()
+        @test tzdate(DateTime(1970), "<αβc>1") == if Sys.isapple()
             "1970-01-01T00:00:00-0100 (____c)"
         elseif DATE_UTIL_VERSION < v"0.10"
             "1970-01-01T00:00:00+0000 ()"
@@ -203,7 +203,7 @@ end
             # - tzset(3): Invalid, offset hours must be between 0 and 24.
             # - Linux: Clamped to ±24 hours and equivalent to `TZ=ABC24`
             # - macOS: Supported
-            @test tzdate(DateTime(1970), "ABC25") == @static if Sys.isapple()
+            @test tzdate(DateTime(1970), "ABC25") == if Sys.isapple()
                 "1970-01-01T00:00:00-2500 (ABC)"
             elseif DATE_UTIL_VERSION < v"0.10"
                 "1970-01-01T00:00:00-2400 (ABC)"
@@ -216,7 +216,7 @@ end
             # - macOS: Invalid, only supports ±167 hours and falls back to: `TZ=UTC`
             # - Linux (date 0.9): Clamped to ±24 hours and equivalent to `TZ=ABC-24`
             # - Linux (date 0.10): Clamped to ±24 hours and equivalent to `TZ=UTC-24`
-            @test tzdate(DateTime(1970), "ABC-167") == @static if Sys.isapple()
+            @test tzdate(DateTime(1970), "ABC-167") == if Sys.isapple()
                 "1970-01-01T00:00:00+16700 (ABC)"
             elseif DATE_UTIL_VERSION < v"0.10"
                 "1970-01-01T00:00:00+2400 (ABC)"
@@ -229,7 +229,7 @@ end
             # - macOS: Invalid, only supports ±167 hours and falls back to: `TZ=UTC`
             # - Linux (date 0.9): Clamped to ±24 hours and equivalent to `TZ=ABC-24`
             # - Linux (date 0.10): Clamped to ±24 hours and equivalent to `TZ=UTC-24`
-            @test tzdate(DateTime(1970), "ABC-168") == @static if Sys.isapple()
+            @test tzdate(DateTime(1970), "ABC-168") == if Sys.isapple()
                 "1970-01-01T00:00:00+0000 (UTC)"
             elseif DATE_UTIL_VERSION < v"0.10"
                 "1970-01-01T00:00:00+2400 (ABC)"
@@ -263,13 +263,13 @@ end
         @test tzdate(DateTime(2021,  1,  2,  2,  0,  0), tz) == "2021-01-02T02:00:00+0000 (FOO)"
         @test tzdate(DateTime(2021, 12, 31, 23, 59, 59), tz) == "2021-12-31T23:59:59+0000 (FOO)"
 
-        @test tzdate(DateTime(2022,  1,  1,  0,  0,  0), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2022,  1,  1,  0,  0,  0), tz) == if Sys.isapple()
             "2022-01-01T00:00:00+0000 (FOO)"
         else
             "2022-01-01T00:00:00+0000 (BAR)"
         end
 
-        @test tzdate(DateTime(2022,  1,  1,  1, 59, 59), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2022,  1,  1,  1, 59, 59), tz) == if Sys.isapple()
             "2022-01-01T01:59:59+0000 (FOO)"
         else
             "2022-01-01T01:59:59+0000 (BAR)"
@@ -277,7 +277,7 @@ end
 
         @test tzdate(DateTime(2022,  1,  1,  2,  0,  0), tz) == "2022-01-01T02:00:00+0000 (BAR)"
 
-        @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8761") == @static if Sys.isapple()
+        @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8761") == if Sys.isapple()
             "2021-01-01T00:00:00+0000 (UTC)"
         elseif DATE_UTIL_VERSION < v"0.10"
             "2021-01-01T00:00:00+0100 (FOO)"
@@ -289,7 +289,7 @@ end
         # - tzset(3): Undefined behaviour, no specification is provided for transition time
         # - Linux: Supported
         # - macOS: Invalid, falls back to `TZ=UTC`
-        @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8762") == @static if Sys.isapple()
+        @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8762") == if Sys.isapple()
             "2021-01-01T00:00:00+0000 (UTC)"
         elseif DATE_UTIL_VERSION < v"0.10"
             "2021-01-01T00:00:00+0200 (BAR)"
@@ -302,25 +302,25 @@ end
         # - Linux: Supported
         # - macOS: Invalid, falls back to `TZ=UTC`
         tz = "FOO0BAR0,1/+1,2/-1"
-        @test tzdate(DateTime(2020, 1, 2,  0, 59, 59), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2020, 1, 2,  0, 59, 59), tz) == if Sys.isapple()
             "2020-01-02T00:59:59+0000 (UTC)"
         else
             "2020-01-02T00:59:59+0000 (FOO)"
         end
 
-        @test tzdate(DateTime(2020, 1, 2,  1,  0,  0), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2020, 1, 2,  1,  0,  0), tz) == if Sys.isapple()
             "2020-01-02T01:00:00+0000 (UTC)"
         else
             "2020-01-02T01:00:00+0000 (BAR)"
         end
 
-        @test tzdate(DateTime(2020, 1, 2, 22, 59, 59), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2020, 1, 2, 22, 59, 59), tz) == if Sys.isapple()
             "2020-01-02T22:59:59+0000 (UTC)"
         else
             "2020-01-02T22:59:59+0000 (BAR)"
         end
 
-        @test tzdate(DateTime(2020, 1, 2, 23,  0,  0), tz) == @static if Sys.isapple()
+        @test tzdate(DateTime(2020, 1, 2, 23,  0,  0), tz) == if Sys.isapple()
             "2020-01-02T23:00:00+0000 (UTC)"
         else
             "2020-01-02T23:00:00+0000 (FOO)"
