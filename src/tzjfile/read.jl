@@ -67,7 +67,7 @@ function read_content(io::IO, version::Val{1})
             name = get_designation(combined_designations, tzj_info.designation_index)
             zone = FixedTimeZone(name, tzj_info.utc_offset, tzj_info.dst_offset)
 
-            if zone != prev_zone
+            if zone !== prev_zone
                 utc_datetime = timestamp2datetime(timestamp, typemin(DateTime))
                 push!(transitions, Transition(utc_datetime, zone))
             end

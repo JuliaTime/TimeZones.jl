@@ -474,7 +474,7 @@ function compile!(
             end
 
             tz = FixedTimeZone(abbr, Second(offset), Second(save))
-            if isempty(transitions) || last(transitions).zone != tz
+            if isempty(transitions) || last(transitions).zone !== tz
                 push!(transitions, Transition(start_utc, tz))
             end
         else
@@ -516,7 +516,7 @@ function compile!(
             debug && println("Zone Start $rule_name, $(zone.gmtoffset), $save, $(start_utc)u, $(until)$(zone.until_flag), $abbr")
 
             tz = FixedTimeZone(abbr, Second(offset), Second(save))
-            if isempty(transitions) || last(transitions).zone != tz
+            if isempty(transitions) || last(transitions).zone !== tz
                 push!(transitions, Transition(start_utc, tz))
             end
 
@@ -562,7 +562,7 @@ function compile!(
                 #     tz = first(intersect(zones, Set([tz])))
                 # end
 
-                if isempty(transitions) || last(transitions).zone != tz
+                if isempty(transitions) || last(transitions).zone !== tz
                     push!(transitions, Transition(dt_utc, tz))
                 end
             end
