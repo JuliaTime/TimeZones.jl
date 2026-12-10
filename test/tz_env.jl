@@ -219,7 +219,7 @@ end
             elseif DATE_UTIL_IMPLEMENTATION == "GNU coreutils"
                 "1970-01-01T00:00:00-2400 (ABC)"
             else
-                "1970-01-01T00:00:00-0000 (UTC)"
+                "1970-01-01T00:00:00+0000 (UTC)"
             end
 
             # TZ=ABC-167
@@ -232,7 +232,7 @@ end
             elseif DATE_UTIL_IMPLEMENTATION == "GNU coreutils"
                 "1970-01-01T00:00:00+2400 (ABC)"
             else
-                "1970-01-01T00:00:00+2400 (UTC)"
+                "1970-01-01T00:00:00+0000 (UTC)"
             end
 
             # TZ=ABC-168
@@ -245,7 +245,7 @@ end
             elseif DATE_UTIL_IMPLEMENTATION == "GNU coreutils"
                 "1970-01-01T00:00:00+2400 (ABC)"
             else
-                "1970-01-01T00:00:00+2400 (UTC)"
+                "1970-01-01T00:00:00+0000 (UTC)"
             end
         end
 
@@ -290,7 +290,7 @@ end
 
         @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8761") == if DATE_UTIL_IMPLEMENTATION == "BSD"
             "2021-01-01T00:00:00+0000 (UTC)"
-        elseif DATE_UTIL_VERSION < v"0.10"
+        elseif DATE_UTIL_IMPLEMENTATION == "GNU coreutils"
             "2021-01-01T00:00:00+0100 (FOO)"
         else
             "2021-01-01T00:00:00+0100 (UTC)"
@@ -302,7 +302,7 @@ end
         # - macOS: Invalid, falls back to `TZ=UTC`
         @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8762") == if DATE_UTIL_IMPLEMENTATION == "BSD"
             "2021-01-01T00:00:00+0000 (UTC)"
-        elseif DATE_UTIL_VERSION < v"0.10"
+        elseif DATE_UTIL_IMPLEMENTATION == "GNU coreutils"
             "2021-01-01T00:00:00+0200 (BAR)"
         else
             "2021-01-01T00:00:00+0200 (UTC)"
