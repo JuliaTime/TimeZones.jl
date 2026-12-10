@@ -247,7 +247,7 @@ end
         @test tzdate(DateTime(2021), "FOO-1BAR-2,1/0,1/8761") == if DATE_UTIL_IMPLEMENTATION === :gnu
             "2021-01-01T00:00:00+0100 (FOO)"
         else
-            "2021-01-01T00:00:00+0100 (UTC)"
+            "2021-01-01T00:00:00+0000 (UTC)"
         end
 
         # TZ=FOO-1BAR-2,1/0,1/8762
