@@ -401,3 +401,24 @@ dates, ordered = order_rules([rule_post, rule_endless, rule_overlap, rule_pre], 
         @test isa(tz, FixedTimeZone)
     end
 end
+
+@testset "abbreviation-only transition" begin
+    source = TZSource()
+    TimeZones.TZData.load!(source, "test", IOBuffer(
+        "Zone Test/Rename -5:00 - OLD 2000\n\t-5:00 - NEW 2010\n\t-4:00 - EAST\n",
+    ))
+    tz, class = compile("Test/Rename", source)
+    abbreviations(tz) = [t.zone.name for t in tz.transitions]
+    expected = ["OLD", "NEW", "EAST"]
+    @test abbreviations(tz) == expected
+
+    io = IOBuffer()
+    TimeZones.TZFile.write(io, tz)
+    tzif = TimeZones.TZFile.read(seekstart(io))(tz.name)
+    @test abbreviations(tzif) == expected
+
+    io = IOBuffer()
+    TimeZones.TZJFile.write(io, tz; class)
+    tzj, _ = TimeZones.TZJFile.read(seekstart(io))(tz.name)
+    @test abbreviations(tzj) == expected
+end

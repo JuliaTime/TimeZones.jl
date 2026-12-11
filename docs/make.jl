@@ -30,7 +30,6 @@ if MAKE_DOCS || DEPLOY_DOCS
         sitename="TimeZones.jl",
         checkdocs=:exports,
         linkcheck=true,
-        strict=true,
         doctest=DOCTESTS,
     )
 

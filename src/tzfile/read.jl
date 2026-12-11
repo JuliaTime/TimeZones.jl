@@ -141,7 +141,7 @@ function read_content(io::IO; version::Char)
             name = get_designation(combined_designations, ttinfo.designation_index)
             tz = FixedTimeZone(name, utc, dst)
 
-            if isempty(transitions) || last(transitions).zone != tz
+            if isempty(transitions) || last(transitions).zone !== tz
                 utc_datetime = timestamp2datetime(transition_times[i])
                 push!(transitions, Transition(utc_datetime, tz))
             end

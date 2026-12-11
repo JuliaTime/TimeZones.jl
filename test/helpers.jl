@@ -1,17 +1,5 @@
 # Utility functions for testing
 
-if VERSION < v"1.9.0-DEV.1744"  # https://github.com/JuliaLang/julia/pull/47367
-    macro allocations(ex)
-        quote
-            while false; end  # want to force compilation, but v1.6 doesn't have `@force_compile`
-            local stats = Base.gc_num()
-            $(esc(ex))
-            local diff = Base.GC_Diff(Base.gc_num(), stats)
-            Base.gc_alloc_count(diff)
-        end
-    end
-end
-
 function ignore_output(body::Function; stdout::Bool=true, stderr::Bool=true)
     out_old = Base.stdout
     err_old = Base.stderr

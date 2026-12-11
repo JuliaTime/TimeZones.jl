@@ -32,9 +32,20 @@ isdst(offset::UTCOffset) = offset.dst != Second(0)
 
 # Two `UTCOffset`s can be considered equal if the total offset is the same and they are
 # both either offsets for standard time or daylight saving time.
-function Base.isequal(x::UTCOffset, y::UTCOffset)
-    x == y || value(x) == value(y) && isdst(x) == isdst(y)
+function Base.:(==)(x::UTCOffset, y::UTCOffset)
+    return value(x) == value(y) && isdst(x) == isdst(y)
 end
+
+function Base.isequal(x::UTCOffset, y::UTCOffset)
+    return isequal(x.std, y.std) && isequal(x.dst, y.dst)
+end
+
+function Base.hash(offset::UTCOffset, h::UInt)
+    h = hash(:utcoffset, h)
+    h = hash(value(offset), h)
+    return hash(isdst(offset), h)
+end
+
 Base.isless(x::UTCOffset, y::UTCOffset) = isless(value(x), value(y))
 
 function offset_string(seconds::Second, iso8601::Bool=false)
