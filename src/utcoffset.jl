@@ -41,6 +41,7 @@ function Base.isequal(x::UTCOffset, y::UTCOffset)
 end
 
 function Base.hash(offset::UTCOffset, h::UInt)
+    h = hash(:utcoffset, h)
     h = hash(value(offset), h)
     return hash(isdst(offset), h)
 end
