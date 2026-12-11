@@ -3,29 +3,31 @@ module TimeZonesRecipesBaseExt
 using TimeZones
 using RecipesBase: RecipesBase, @recipe
 
-#==
-Plot ZonedDateTime, on x-axis.
-We convert it to DateTimes, in the local timezone,
-and we list that timezone in the x-axis label.
+# Display each axis in the local time of its first value, and include that time
+# zone in the axis label (see the discussion in PR #251).
+function zoned_axis!(plotattributes, guide, values)
+    isempty(values) && return []
 
-This is just one of many options for how to display this info.
-See this PR: https://github.com/JuliaTime/TimeZones.jl/pull/251#issuecomment-603806198
-for details on the options and their tradeoffs.
-==#
+    tz = timezone(first(values))
+    label = get(plotattributes, guide, "")
+    plotattributes[guide] = isempty(label) ? "Time zone: $tz" : "$label ($tz)"
+    return DateTime.(astimezone.(values, tz))
+end
+
 @recipe function f(xs::AbstractVector{<:ZonedDateTime}, ys)
-    if !isempty(xs)
-        tz = timezone(first(xs))  # convert all to same timezone as first one
-        new_xs = DateTime.(astimezone.(xs, tz))
+    zoned_axis!(plotattributes, :xguide, xs), ys
+end
 
-        # xguide is the proper name for xlabel
-        label = get(plotattributes, :xguide, "")
-        label *= isempty(label) ? "Time zone: $tz" : " ($tz)"
-        xguide := label
-        new_xs, ys
-    else
-        # Can't check timezone if empty so we just return an empty list
-        [], ys
-    end
+@recipe function f(xs, ys::AbstractVector{<:ZonedDateTime})
+    xs, zoned_axis!(plotattributes, :yguide, ys)
+end
+
+@recipe function f(xs::AbstractVector{<:ZonedDateTime}, ys::AbstractVector{<:ZonedDateTime})
+    zoned_axis!(plotattributes, :xguide, xs), zoned_axis!(plotattributes, :yguide, ys)
+end
+
+@recipe function f(ys::AbstractVector{<:ZonedDateTime})
+    zoned_axis!(plotattributes, :yguide, ys)
 end
 
 end # module
