@@ -79,7 +79,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Allow executable stack with Julia v1.10.0
-        if: ${{ matrix.version == '1.10.0' }}
+        if: ${{ runner.os == 'Linux' && matrix.version == '1.10.0' }}
         run: |
           # New versions of glibc don't allow executable stack, Julia v1.9 comes
           # with a build of openlibm which uses that.
@@ -116,7 +116,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Allow executable stack with Julia v1.10.0
-        if: ${{ matrix.version == '1.10.0' }}
+        if: ${{ runner.os == 'Linux' && matrix.version == '1.10.0' }}
         run: |
           # New versions of glibc don't allow executable stack, Julia v1.9 comes
           # with a build of openlibm which uses that.
