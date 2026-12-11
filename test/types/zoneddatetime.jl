@@ -13,14 +13,6 @@ using Dates: Hour, Second, UTM, @dateformat_str
         0
     end
 
-    # On older versions of Julia calling a function with keywords would created additional
-    # allocations.
-    kw_allocated = if VERSION < v"1.10"
-        Int == Int64 ? 48 : 32
-    else
-        allocated
-    end
-
     @testset "dateformat parsing" begin
         @testset "successful parsing: $f" for f in (parse, tryparse)
             # Make sure all dateformat codes parse correctly
@@ -115,7 +107,7 @@ using Dates: Hour, Second, UTM, @dateformat_str
         @test (@allocated ZonedDateTime(local_dt, warsaw, 2)) == allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, true)) == allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, false)) == allocated
-        @test (@allocated ZonedDateTime(utc_dt, warsaw, from_utc=true)) == kw_allocated
+        @test (@allocated ZonedDateTime(utc_dt, warsaw, from_utc=true)) == allocated
     end
 
     @testset "daylight saving time" begin
@@ -145,7 +137,7 @@ using Dates: Hour, Second, UTM, @dateformat_str
         @test (@allocated ZonedDateTime(local_dt, warsaw, 2)) == allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, true)) == allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, false)) == allocated
-        @test (@allocated ZonedDateTime(utc_dt, warsaw, from_utc=true)) == kw_allocated
+        @test (@allocated ZonedDateTime(utc_dt, warsaw, from_utc=true)) == allocated
     end
 
     @testset "spring-forward" begin
@@ -177,8 +169,8 @@ using Dates: Hour, Second, UTM, @dateformat_str
 
         @test (@allocated ZonedDateTime(local_dts[1], warsaw)) == allocated
         @test (@allocated ZonedDateTime(local_dts[3], warsaw)) == allocated
-        @test (@allocated ZonedDateTime(utc_dts[1], warsaw, from_utc=true)) == kw_allocated
-        @test (@allocated ZonedDateTime(utc_dts[2], warsaw, from_utc=true)) == kw_allocated
+        @test (@allocated ZonedDateTime(utc_dts[1], warsaw, from_utc=true)) == allocated
+        @test (@allocated ZonedDateTime(utc_dts[2], warsaw, from_utc=true)) == allocated
     end
 
     @testset "fall-back" begin
@@ -209,8 +201,8 @@ using Dates: Hour, Second, UTM, @dateformat_str
         @test (@allocated ZonedDateTime(local_dt, warsaw, 2)) == allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, true)) > allocated
         @test (@allocated ZonedDateTime(local_dt, warsaw, false)) > allocated
-        @test (@allocated ZonedDateTime(utc_dts[1], warsaw, from_utc=true)) == kw_allocated
-        @test (@allocated ZonedDateTime(utc_dts[2], warsaw, from_utc=true)) == kw_allocated
+        @test (@allocated ZonedDateTime(utc_dts[1], warsaw, from_utc=true)) == allocated
+        @test (@allocated ZonedDateTime(utc_dts[2], warsaw, from_utc=true)) == allocated
     end
 
     @testset "standard offset reduced" begin
