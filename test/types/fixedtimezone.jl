@@ -43,12 +43,21 @@
         utc_minus_five = FixedTimeZone("UTC-5")
         @test est == utc_minus_five
         @test !isequal(est, utc_minus_five)
+        @test isequal(est, FixedTimeZone(est.name, est.offset))
         @test hash(est) == hash(utc_minus_five)
         @test hash(est) != hash(est.offset)
 
         zones = Dict(est => :abbreviation, utc_minus_five => :offset)
         @test zones[FixedTimeZone("EST", -18000)] == :abbreviation
         @test zones[utc_minus_five] == :offset
+
+        # Two representations of midsummer time can split the same total offset differently.
+        summer = FixedTimeZone("SUM", 7200, 3600)
+        same_summer = FixedTimeZone("SUM", 3600, 7200)
+        @test isequal(summer, same_summer)
+        @test hash(summer) == hash(same_summer)
+        @test get(Dict(summer => :summer), same_summer, nothing) === :summer
+        @test !isequal(summer, FixedTimeZone("SUM", 10800))
 
         @test FixedTimeZone("Z") == FixedTimeZone("UTC")
         @test est != FixedTimeZone("EST", -14400)
