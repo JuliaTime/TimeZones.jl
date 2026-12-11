@@ -120,7 +120,7 @@ jobs:
       # Caching here slows things down more than it helps
       # - uses: julia-actions/cache@v2
       - name: Install PackageCompiler
-        shell: julia --color=yes {0}
+        shell: julia --color=yes --project=@compiler {0}
         run: |
           using Pkg
           Pkg.add(PackageSpec(name="PackageCompiler", version="2"))
@@ -131,10 +131,11 @@ jobs:
           Pkg.add(PackageSpec(name="TZJData", version=ENV["TZJDATA_VERSION"]))
           Pkg.add(PackageSpec(name="TimeZones", rev=ENV["SHA"]))
       - name: Create system image
-        shell: julia --color=yes {0}
+        shell: julia --color=yes --project=@sysimage {0}
         run: |
+          push!(LOAD_PATH, "@compiler")
           using PackageCompiler
-          create_sysimage(; project="@sysimage", sysimage_path="sysimage.so")
+          create_sysimage(; sysimage_path="sysimage.so")
       # Ensure that TimeZones.jl doesn't require write access to the depot with typical usage (i.e. no tzdata compiling tzdata)
       - name: Make depot immutable
         run: |
