@@ -67,12 +67,6 @@ jobs:
             arch: aarch64
           - os: windows-latest
             arch: aarch64
-          # Prefer testing against Apple Silicon when possible
-          - os: macos-15
-            arch: x64
-          - version: "1.10.0"  # min
-            os: macos-15
-            arch: aarch64
         include:
           # Test nightly only on Linux 64-bit
           - version: nightly
@@ -84,6 +78,13 @@ jobs:
       JULIA_TZ_VERSION: 2016j  # Matches tzdata version used in tests
     steps:
       - uses: actions/checkout@v6
+      - name: Allow executable stack with Julia v1.10.0
+        if: ${{ matrix.version == '1.10.0' }}
+        run: |
+          # New versions of glibc don't allow executable stack, Julia v1.9 comes
+          # with a build of openlibm which uses that.
+          # – https://github.com/JuliaLang/julia/issues/57250#issuecomment-2834911167
+          echo "GLIBC_TUNABLES=glibc.rtld.execstack=2" | tee -a "${GITHUB_ENV}"
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
@@ -114,6 +115,13 @@ jobs:
       TZJDATA_VERSION: ${{ matrix.tzjdata-version }}
     steps:
       - uses: actions/checkout@v6
+      - name: Allow executable stack with Julia v1.10.0
+        if: ${{ matrix.version == '1.10.0' }}
+        run: |
+          # New versions of glibc don't allow executable stack, Julia v1.9 comes
+          # with a build of openlibm which uses that.
+          # – https://github.com/JuliaLang/julia/issues/57250#issuecomment-2834911167
+          echo "GLIBC_TUNABLES=glibc.rtld.execstack=2" | tee -a "${GITHUB_ENV}"
       - uses: julia-actions/setup-julia@v2
         with:
           version: ${{ matrix.version }}
