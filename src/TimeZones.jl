@@ -59,7 +59,11 @@ function __init__()
     init_dates_extension()
 
     if haskey(ENV, "JULIA_TZ_VERSION")
-        @info "Using tzdata $(ENV["JULIA_TZ_VERSION"])"
+        # The following statement is purely for convenience for users specify custom TZ
+        # versions and should show the resolved version. As `tzdata_version` performs
+        # network request we log this at the debug logging level to ensure it is opt-in
+        # rather than opt-out.
+        @debug "Using tzdata $(TZData.tzdata_version())"
     end
 end
 
