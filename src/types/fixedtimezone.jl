@@ -106,8 +106,5 @@ end
 
 function Base.hash(tz::FixedTimeZone, h::UInt)
     h = hash(:fixedtimezone, h)
-    # Equal offsets can split the same total differently between standard time and DST.
-    h = hash(value(tz.offset), h)
-    h = hash(isdst(tz.offset), h)
-    return h
+    return hash(tz.offset, h)
 end

@@ -53,10 +53,13 @@
 
         # Two representations of midsummer time can split the same total offset differently.
         summer = FixedTimeZone("SUM", 7200, 3600)
-        same_summer = FixedTimeZone("SUM", 3600, 7200)
-        @test isequal(summer, same_summer)
-        @test hash(summer) == hash(same_summer)
-        @test get(Dict(summer => :summer), same_summer, nothing) === :summer
+        double_summer = FixedTimeZone("SUM", 3600, 7200)
+        @test summer == double_summer
+        @test !isequal(summer, double_summer)
+        @test hash(summer) == hash(double_summer)
+        zones = Dict(summer => :summer, double_summer => :double_summer)
+        @test zones[FixedTimeZone("SUM", 7200, 3600)] == :summer
+        @test zones[FixedTimeZone("SUM", 3600, 7200)] == :double_summer
         @test !isequal(summer, FixedTimeZone("SUM", 10800))
 
         @test FixedTimeZone("Z") == FixedTimeZone("UTC")

@@ -35,11 +35,14 @@ let a = UTCOffset(0, 3600), b = UTCOffset(3600, 0)
 end
 
 let a = UTCOffset(7200, 3600), b = UTCOffset(3600, 7200)
-    @test a != b
+    # Midsummer time may have the same total offset with a different DST adjustment.
+    @test a == b
+    @test !isequal(a, b)
+    @test hash(a) == hash(b)
 
-    # Treated as equal since some time zone representations adjust the standard
-    # offset when dealing with midsummer time.
-    @test isequal(a, b)
+    offsets = Dict(a => :summer, b => :double_summer)
+    @test offsets[UTCOffset(7200, 3600)] == :summer
+    @test offsets[UTCOffset(3600, 7200)] == :double_summer
 end
 
 @test sprint(show_compact, UTCOffset(0, 0)) == "UTC+0/+0"
