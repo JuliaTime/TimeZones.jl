@@ -19,7 +19,7 @@ function overlap(a::Array{Transition}, b::Array{Transition})
 end
 
 function issimilar(x::Transition, y::Transition)
-    x == y || x.utc_datetime == y.utc_datetime && x.zone.name == y.zone.name && isequal(x.zone.offset, y.zone.offset)
+    return x.utc_datetime == y.utc_datetime && x.zone.name == y.zone.name && x.zone.offset == y.zone.offset
 end
 
 @testset "read_signature" begin
