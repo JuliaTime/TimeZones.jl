@@ -57,18 +57,21 @@ jobs:
           - x86
           - aarch64
         exclude:
-          # Test macOS only on aarch64
+          # Test macOS only on ARM64
           - os: macos-15
             arch: x64
           - os: macos-15
             arch: x86
-          # Test Windows only on x64
+          # Test Windows only on 64-bit
           - os: windows-latest
             arch: x86
           - os: windows-latest
             arch: aarch64
+          # The `ubuntu-latest` image is x86 based
+          - os: ubuntu-latest
+            arch: aarch64
         include:
-          # Test nightly only on Linux x64
+          # Test nightly only on Linux 64-bit
           - version: nightly
             os: ubuntu-latest
             arch: x64
