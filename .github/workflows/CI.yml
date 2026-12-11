@@ -29,7 +29,7 @@ jobs:
     outputs:
       json: ${{ steps.julia-version.outputs.resolved-json }}
     steps:
-      - uses: actions/checkout@v6 # Needed for "min" to access the Project.toml
+      - uses: actions/checkout@v7 # Needed for "min" to access the Project.toml
       - uses: julia-actions/julia-version@v0.1.0
         id: julia-version
         with:
@@ -80,7 +80,7 @@ jobs:
       # load on IANA's servers.
       JULIA_TZ_VERSION: 2016j  # Matches tzdata version used in tests
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Allow executable stack with Julia v1.10.0
         if: ${{ runner.os == 'Linux' && matrix.version == '1.10.0' }}
         run: |
@@ -88,11 +88,11 @@ jobs:
           # with a build of openlibm which uses that.
           # – https://github.com/JuliaLang/julia/issues/57250#issuecomment-2834911167
           echo "GLIBC_TUNABLES=glibc.rtld.execstack=2" | tee -a "${GITHUB_ENV}"
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
           arch: ${{ matrix.arch }}
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
       - uses: julia-actions/julia-processcoverage@v1
@@ -117,7 +117,7 @@ jobs:
       JULIA_DEPOT_PATH: build-depot
       TZJDATA_VERSION: ${{ matrix.tzjdata-version }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Allow executable stack with Julia v1.10.0
         if: ${{ runner.os == 'Linux' && matrix.version == '1.10.0' }}
         run: |
@@ -125,11 +125,11 @@ jobs:
           # with a build of openlibm which uses that.
           # – https://github.com/JuliaLang/julia/issues/57250#issuecomment-2834911167
           echo "GLIBC_TUNABLES=glibc.rtld.execstack=2" | tee -a "${GITHUB_ENV}"
-      - uses: julia-actions/setup-julia@v2
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
       # Caching here slows things down more than it helps
-      # - uses: julia-actions/cache@v2
+      # - uses: julia-actions/cache@v3
       - name: Install PackageCompiler
         shell: julia --color=yes --project=@compiler {0}
         run: |
@@ -176,11 +176,11 @@ jobs:
     name: Weakdeps
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: "lts"  # Long-Term Stable
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - shell: julia --color=yes --project=weakdeps {0}
         run: |
           using Pkg
@@ -199,11 +199,11 @@ jobs:
         os:
           - windows-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - name: Test
         shell: julia --color=yes --project {0}
         run: |
@@ -214,11 +214,11 @@ jobs:
     name: Benchmarks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: "1.11"  # TODO: Updates to "1"
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - run: |
           git fetch origin +:refs/remotes/origin/HEAD
@@ -229,11 +229,11 @@ jobs:
     name: Documentation - DocTests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: "lts"
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - shell: julia --color=yes --project=docs {0}
         run: |
@@ -247,11 +247,11 @@ jobs:
     name: Documentation - Deploy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: julia-actions/setup-julia@v2
+      - uses: actions/checkout@v7
+      - uses: julia-actions/setup-julia@v3
         with:
           version: "lts"
-      - uses: julia-actions/cache@v2
+      - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - shell: julia --color=yes --project=docs {0}
         run: |
