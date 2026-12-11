@@ -96,3 +96,15 @@ end
 name(tz::FixedTimeZone) = tz.name
 rename(tz::FixedTimeZone, name::AbstractString) = FixedTimeZone(name, tz.offset)
 
+# Abbreviations can differ for the same fixed offset. Include the name in dictionary
+# equality so callers can store separate entries for those abbreviations.
+Base.:(==)(a::FixedTimeZone, b::FixedTimeZone) = a.offset == b.offset
+
+function Base.isequal(a::FixedTimeZone, b::FixedTimeZone)
+    return isequal(a.name, b.name) && isequal(a.offset, b.offset)
+end
+
+function Base.hash(tz::FixedTimeZone, h::UInt)
+    h = hash(:fixedtimezone, h)
+    return hash(tz.offset, h)
+end
