@@ -42,9 +42,13 @@
         est = FixedTimeZone("EST", -18000)
         utc_minus_five = FixedTimeZone("UTC-5")
         @test est == utc_minus_five
-        @test isequal(est, utc_minus_five)
+        @test !isequal(est, utc_minus_five)
         @test hash(est) == hash(utc_minus_five)
-        @test Dict(est => :winter)[utc_minus_five] == :winter
+        @test hash(est) != hash(est.offset)
+
+        zones = Dict(est => :abbreviation, utc_minus_five => :offset)
+        @test zones[FixedTimeZone("EST", -18000)] == :abbreviation
+        @test zones[utc_minus_five] == :offset
 
         @test FixedTimeZone("Z") == FixedTimeZone("UTC")
         @test est != FixedTimeZone("EST", -14400)

@@ -96,7 +96,13 @@ end
 name(tz::FixedTimeZone) = tz.name
 rename(tz::FixedTimeZone, name::AbstractString) = FixedTimeZone(name, tz.offset)
 
-# Abbreviations can differ for the same fixed offset. Transition data also distinguishes
-# abbreviations, so it uses structural identity when dropping redundant transitions.
+# Abbreviations can differ for the same fixed offset. Keep the full zone as a dictionary
+# key so callers can store separate entries for those abbreviations.
 Base.:(==)(a::FixedTimeZone, b::FixedTimeZone) = a.offset == b.offset
-Base.hash(tz::FixedTimeZone, h::UInt) = hash(tz.offset, h)
+Base.isequal(a::FixedTimeZone, b::FixedTimeZone) = a === b
+
+function Base.hash(tz::FixedTimeZone, h::UInt)
+    h = hash(:fixedtimezone, h)
+    h = hash(tz.offset, h)
+    return h
+end
