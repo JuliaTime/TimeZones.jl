@@ -52,6 +52,21 @@ end
     @test_throws UnhandledTimeError ZonedDateTime(2039, 1, 1, tz)
 end
 
+@testset "TZif fixed footer" begin
+    # A permanent offset change stored as the last transition, followed by a footer that
+    # keeps that offset indefinitely.
+    zone = VariableTimeZone("Test/Fixed", [
+        Transition(DateTime(1900), FixedTimeZone("+02", 2 * 3600)),
+        Transition(DateTime(2037, 6, 1), FixedTimeZone("+03", 3 * 3600)),
+    ])
+    io = IOBuffer()
+    TZFile.write(io, zone; version='2')
+    Base.write(io, "\n<+03>-3\n")
+    tz = TZFile.read(seekstart(io))("Test/Fixed")
+    @test tz.cutoff === nothing
+    @test DateTime(ZonedDateTime(2040, 1, 1, tz), UTC) == DateTime(2039, 12, 31, 21)
+end
+
 # Compare tzfile transitions with those we resolved directly from the Olson zones/rules
 
 # Ensure that `TZFile.read` returns a `FixedTimeZone` with the right data
