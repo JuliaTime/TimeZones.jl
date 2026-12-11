@@ -442,9 +442,13 @@ using Dates: Hour, Second, UTM, @dateformat_str
         for i in eachindex(digits)
             @test ZonedDateTime(digits[1:i]..., warsaw) == ZonedDateTime(DateTime(digits[1:i]...), warsaw)
             @test ZonedDateTime(digits[1:i]..., utc) == ZonedDateTime(DateTime(digits[1:i]...), utc)
+            @test ZonedDateTime(digits[1:i]..., utc, 1) == ZonedDateTime(DateTime(digits[1:i]...), utc)
+            @test ZonedDateTime(digits[1:i]..., utc, 2) == ZonedDateTime(DateTime(digits[1:i]...), utc)
+            @test ZonedDateTime(digits[1:i]..., utc, true) == ZonedDateTime(DateTime(digits[1:i]...), utc)
+            @test ZonedDateTime(digits[1:i]..., utc, false) == ZonedDateTime(DateTime(digits[1:i]...), utc)
         end
 
-        # Convenience constructor dealing with ambiguous time
+        # Convenience constructor dealing with ambiguous time for VariableTimeZone.
         digits = [1916, 10, 1, 0, 2, 3, 4]  # Fall DST transition in Europe/Warsaw
         for i in eachindex(digits)
             expected = [
