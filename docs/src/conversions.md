@@ -114,6 +114,13 @@ julia> ZonedDateTime("2015-08-06T22:25:31+07:00", "yyyy-mm-ddTHH:MM:SSzzzz")
 2015-08-06T22:25:31+07:00
 ```
 
+The standard ISO format accepts hours or hours and minutes before a signed UTC offset or `Z`. Omitted time components default to zero.
+
+```jldoctest
+julia> ZonedDateTime("2026-01-20T09:15+01:00")
+2026-01-20T09:15:00+01:00
+```
+
 When parsing several `ZonedDateTime` strings which use the same format you will see better performance if you first create a `Dates.DateFormat` instead of passing in a raw format string.
 
 ```jldoctest
