@@ -18,6 +18,8 @@ begin
     # `Dates.ISODateTimeFormat` for the `DateTime` equivalent.
     const ISOZonedDateTimeFormat = DateFormat("yyyy-mm-dd\\THH:MM:SS.ssszzz")
     const ISOZonedDateTimeNoMillisecondFormat = DateFormat("yyyy-mm-dd\\THH:MM:SSzzz")
+    const ISOZonedDateTimeMinuteFormat = DateFormat("yyyy-mm-dd\\THH:MMzzz")
+    const ISOZonedDateTimeHourFormat = DateFormat("yyyy-mm-dd\\THHzzz")
 end
 
 # Should be defined for subtypes of `TimeType`. Primarily for use with `Dates.format` as
@@ -45,10 +47,57 @@ function Base.parse(::Type{ZonedDateTime}, str::AbstractString)
     end
 end
 
-function Base.parse(::Type{ZonedDateTime}, str::AbstractString, df::DateFormat)
+# A UTC designator follows the local time even when its trailing fields are omitted.
+const ISOParseFormat = Union{
+    DateFormat{S,typeof(ISOZonedDateTimeFormat.tokens)} where {S},
+    DateFormat{S,typeof(ISOZonedDateTimeNoMillisecondFormat.tokens)} where {S},
+}
+
+# Match each delimiter and the effective parsing widths of the numeric fields.
+_same_parse_token(a, b) = a == b
+function _same_parse_token(a::DatePart{c}, b::DatePart{c}) where {c}
+    return min_width(a) == min_width(b) && max_width(a) == max_width(b)
+end
+
+function parse_with_format(f::F, str, df) where {F}
     argtypes = Tuple{Type{<:TimeType},AbstractString,DateFormat}
+    return invoke(f, argtypes, ZonedDateTime, str, df)
+end
+
+parse_zoned(f::F, str, df::DateFormat) where {F} = parse_with_format(f, str, df)
+function parse_zoned(f::F, str, df::ISOParseFormat) where {F}
+    standard = if length(df.tokens) == length(ISOZonedDateTimeFormat.tokens)
+        ISOZonedDateTimeFormat
+    else
+        ISOZonedDateTimeNoMillisecondFormat
+    end
+    t = findfirst(==('T'), str)
+    if !isnothing(t)
+        colons = 0
+        for c in SubString(str, nextind(str, t))
+            if c == '.'
+                break
+            elseif c in ('Z', '+', '-')
+                colons >= 2 && standard === ISOZonedDateTimeNoMillisecondFormat && break
+                all(map(_same_parse_token, df.tokens, standard.tokens)) || break
+                colons == 0 && return parse_with_format(f, str, ISOZonedDateTimeHourFormat)
+                colons == 1 && return parse_with_format(f, str, ISOZonedDateTimeMinuteFormat)
+                return parse_with_format(f, str, ISOZonedDateTimeNoMillisecondFormat)
+            elseif c == ':'
+                colons += 1
+            end
+        end
+    end
+    return parse_with_format(f, str, df)
+end
+
+function Base.tryparse(::Type{ZonedDateTime}, str::AbstractString, df::ISOParseFormat)
+    return parse_zoned(tryparse, str, df)
+end
+
+function Base.parse(::Type{ZonedDateTime}, str::AbstractString, df::DateFormat)
     try
-        invoke(parse, argtypes, ZonedDateTime, str, df)
+        parse_zoned(parse, str, df)
     catch e
         if e isa ArgumentError
             rethrow(ArgumentError(
