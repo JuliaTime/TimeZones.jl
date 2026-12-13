@@ -78,6 +78,21 @@ fixed_range = ZonedDateTime(d, fixed):Hour(1):ZonedDateTime(d, fixed) + Day(1)
 @test DateTime.(no_dst_range, UTC) == raw_range .+ Hour(6)
 @test DateTime.(fixed_range, UTC) == raw_range .+ Hour(5)
 
+@testset "length-based range across a fall-back transition" begin
+    start = ZonedDateTime(2013, 11, 3, dst)
+    r = Base.range(start; step=Hour(1), length=4)
+    repeated = DateTime(2013, 11, 3, 1)
+
+    @test first(r) === start
+    @test collect(r) == [
+        start,
+        ZonedDateTime(repeated, dst, 1),
+        ZonedDateTime(repeated, dst, 2),
+        ZonedDateTime(2013, 11, 3, 2, dst),
+    ]
+    @test all(zdt -> timezone(zdt) === dst, r)
+end
+
 # filter behaviour with a non-existent hour
 range = ZonedDateTime(2015, 3, 8, dst):Dates.Hour(1):ZonedDateTime(2015, 3, 10, dst)
 @test filter(dt -> Dates.hour(dt) == 2, range) == [

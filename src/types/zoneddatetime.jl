@@ -24,6 +24,8 @@ struct ZonedDateTime <: AbstractDateTime
     end
 end
 
+ZonedDateTime(zdt::ZonedDateTime) = zdt
+
 """
     ZonedDateTime(dt::DateTime, tz::TimeZone; from_utc=false) -> ZonedDateTime
 
