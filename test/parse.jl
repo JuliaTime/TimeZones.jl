@@ -67,6 +67,93 @@ end
     )
 end
 
+@testset "reduced ISO time precision" begin
+    seconds = dateformat"yyyy-mm-dd\THH:MM:SSzzz"
+    milliseconds = TimeZones.ISOZonedDateTimeFormat
+    # Each directive followed by a delimiter accepts the same digits in both spellings.
+    format_args = (
+        (), (seconds,), (milliseconds,),
+        (dateformat"y-m-dTH:M:SSz",), (dateformat"y-m-dTH:M:S.sssz",),
+    )
+    zulu = FixedTimeZone("Z", 0)
+    named_utc = FixedTimeZone("UTC", 0)
+    at_nine = DateTime(2026, 1, 20, 9)
+
+    function check_zoned(zdt, instant, zone)
+        @test DateTime(zdt, UTC) == instant
+        @test isequal(timezone(zdt), zone)
+    end
+
+    for (str, instant, zone) in (
+        ("2026-01-20T09:00+01:00", DateTime(2026, 1, 20, 8), tz"UTC+01"),
+        ("2026-01-20T00:15+01:00", DateTime(2026, 1, 19, 23, 15), tz"UTC+01"),
+        ("2026-01-20T23-0330", DateTime(2026, 1, 21, 2, 30), tz"UTC-03:30"),
+        ("2026-01-20T09Z", at_nine, zulu),
+        ("2026-01-20T09+00:00", at_nine, named_utc),
+        ("2026-01-20T09:01:02+04", DateTime(2026, 1, 20, 5, 1, 2), tz"UTC+04"),
+    )
+        @testset "$str $args" for args in format_args
+            @testset "$parser" for parser in (parse, tryparse)
+                check_zoned(parser(ZonedDateTime, str, args...), instant, zone)
+            end
+            check_zoned(ZonedDateTime(str, args...), instant, zone)
+        end
+    end
+
+    zulu_time = ZonedDateTime("2026-01-20T09Z")
+    utc_time = ZonedDateTime(at_nine, named_utc)
+    @test zulu_time == utc_time
+    @test !isequal(timezone(zulu_time), timezone(utc_time))
+
+    check_zoned(
+        ZonedDateTime(Test.GenericString("2026-01-20T09:00Z"), seconds), at_nine, zulu,
+    )
+    check_zoned(
+        ZonedDateTime("2026-01-20T09:15Z", "yyyy-mm-ddTHH:MM:SSzzzz"),
+        DateTime(2026, 1, 20, 9, 15), zulu,
+    )
+    custom = dateformat"yyyy/mm/dd\THH:MM:SSzzz"
+    @test_throws ArgumentError ZonedDateTime("2026/01/20T09:15Z", custom)
+    @test isnothing(tryparse(ZonedDateTime, "2026-01-20T09:15Z", custom))
+    check_zoned(
+        tryparse(ZonedDateTime, "2026/01/20T09:15:00Z", custom),
+        DateTime(2026, 1, 20, 9, 15), zulu,
+    )
+    narrow = dateformat"y-m-dTH:M:Sz"
+    check_zoned(
+        parse(ZonedDateTime, "2026-01-20T09:15:7Z", narrow),
+        DateTime(2026, 1, 20, 9, 15, 7), zulu,
+    )
+    @test isnothing(tryparse(ZonedDateTime, "2026-01-20T09:15Z", narrow))
+    # DatePart stores fixed width in its value, not in its type.
+    fixed_tokens = (Base.front(seconds.tokens)..., Dates.DatePart{'z'}(3, true))
+    fixed_zone = typeof(seconds)(fixed_tokens, seconds.locale)
+    full = "2026-01-20T09:15:00"
+    @test isequal(
+        parse(ZonedDateTime, full * "+01", fixed_zone),
+        parse(ZonedDateTime, full * "+01", seconds),
+    )
+    @test_throws ArgumentError parse(ZonedDateTime, full * "+01:00", fixed_zone)
+    @test isnothing(tryparse(ZonedDateTime, full * "+01:00", fixed_zone))
+    str = "2026-01-20T09:01:02.345Z"
+    check_zoned(
+        ZonedDateTime(str, milliseconds), DateTime(2026, 1, 20, 9, 1, 2, 345), zulu,
+    )
+    @test isnothing(tryparse(ZonedDateTime, str, seconds))
+    check_zoned(
+        parse(ZonedDateTime, "2026-01-20T09:01:020100", seconds),
+        DateTime(2026, 1, 20, 8, 1, 2), tz"UTC+01",
+    )
+
+    for str in (
+        "2026-01-20T+01:00", "2026-01-20T09:+01:00", "2026-01-20T09:01:",
+        "2026-01-20T09:01+0", "2026-01-20T09:01Z!", "2026-01-20T09:01",
+    )
+        @test_throws ArgumentError ZonedDateTime(str)
+        @test isnothing(tryparse(ZonedDateTime, str))
+    end
+end
+
 @testset "self parseable" begin
     zdt_args = Iterators.product(
         [0, 1, 10, 100, 1000, 2025, 10000],  # Year
